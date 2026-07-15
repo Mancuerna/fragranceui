@@ -1,0 +1,990 @@
+body.fui-page-active {
+  --fui-ink: #181814;
+  --fui-muted: #68635b;
+  --fui-paper: #f4f0e7;
+  --fui-card: #fcfaf5;
+  --fui-line: rgba(42, 38, 30, 0.14);
+  --fui-gold: #bd8641;
+  --fui-gold-soft: #e7c99e;
+}
+
+body.fui-page-active .fui-original-heading,
+body.fui-page-active .fui-original-hero,
+body.fui-page-active .fui-monetization,
+body.fui-page-active .freeStarFragrantica,
+body.fui-page-active [id^="fragranticaes_perfume_incontent_"],
+body.fui-page-active [id^="fragranticaes_perfume_mrec_"],
+body.fui-page-active #fragranticaes_perfume_vrec_1,
+body.fui-page-active #fragranticaes_perfume_footer {
+  display: none !important;
+}
+
+body.fui-page-active.fui-show-original .fui-original-heading,
+body.fui-page-active.fui-show-original .fui-original-hero {
+  display: grid !important;
+}
+
+body.fui-page-active.fui-show-original .fui-original-heading {
+  display: block !important;
+}
+
+body.fui-page-active .fui-native-ratings {
+  display: none !important;
+  margin: 1.25rem 0 2rem !important;
+  padding: 1.25rem !important;
+  border: 1px solid var(--fui-line) !important;
+  border-radius: 1rem !important;
+  background: #fffdf9 !important;
+  box-shadow: 0 14px 38px rgba(46, 38, 25, 0.07) !important;
+}
+
+body.fui-page-active.fui-show-original .fui-native-ratings {
+  display: block !important;
+}
+
+body.fui-page-active .fui-sidebar {
+  display: none !important;
+}
+
+body.fui-page-active .fui-product-column {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+body.fui-page-active [data-fui-page-content][hidden] {
+  display: none !important;
+}
+
+#fragrance-ui-root,
+#fragrance-ui-root * {
+  box-sizing: border-box;
+}
+
+#fragrance-ui-root {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin: 0 0 1.5rem;
+  color: var(--fui-ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  isolation: isolate;
+  max-width: none !important;
+  min-width: 0;
+}
+
+#fragrance-ui-root a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#fragrance-ui-root button,
+#fragrance-ui-root summary {
+  font: inherit;
+}
+
+#fragrance-ui-root .fui-shell {
+  overflow: hidden;
+  border: 1px solid rgba(36, 32, 25, 0.18);
+  border-radius: 1.35rem;
+  background: var(--fui-paper);
+  box-shadow: 0 28px 70px rgba(37, 31, 20, 0.16);
+}
+
+#fragrance-ui-root .fui-masthead {
+  position: relative;
+  overflow: hidden;
+  padding: 1.25rem clamp(1rem, 3vw, 2.4rem) 0;
+  color: #f7f2e8;
+  background:
+    radial-gradient(circle at 67% 34%, rgba(201, 151, 80, 0.17), transparent 25%),
+    radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.055) 0 1px, transparent 1.5px) 0 0 / 9px 9px,
+    linear-gradient(135deg, #11110f 0%, #212019 58%, #151511 100%);
+}
+
+#fragrance-ui-root .fui-masthead::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  content: "";
+  background: linear-gradient(90deg, transparent, rgba(226, 187, 128, 0.65), transparent);
+}
+
+#fragrance-ui-root .fui-toolbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+#fragrance-ui-root .fui-monogram {
+  flex: 0 0 auto;
+  color: var(--fui-gold-soft);
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+}
+
+#fragrance-ui-root .fui-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.8rem, 2.2vw, 1.8rem);
+  margin-right: auto;
+}
+
+#fragrance-ui-root .fui-nav a {
+  position: relative;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.88rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 160ms ease;
+}
+
+#fragrance-ui-root .fui-nav a:hover,
+#fragrance-ui-root .fui-nav a:focus-visible {
+  color: #fff;
+}
+
+#fragrance-ui-root .fui-original-toggle {
+  flex: 0 0 auto;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.78);
+  background: transparent;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+#fragrance-ui-root .fui-original-toggle:hover,
+#fragrance-ui-root .fui-original-toggle:focus-visible {
+  border-color: var(--fui-gold-soft);
+  color: #fff;
+  outline: none;
+}
+
+#fragrance-ui-root .fui-hero {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 0.58fr) minmax(260px, 0.9fr);
+  align-items: center;
+  min-height: 29rem;
+  gap: clamp(1.2rem, 3vw, 3.2rem);
+  padding: clamp(2rem, 5vw, 4.5rem) 0 clamp(2rem, 4vw, 3.5rem);
+}
+
+#fragrance-ui-root .fui-identity {
+  align-self: center;
+}
+
+#fragrance-ui-root .fui-eyebrow {
+  display: inline-block;
+  margin: 0 0 1.15rem;
+  color: var(--fui-gold-soft);
+  font-size: 0.88rem;
+  font-weight: 750;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+#fragrance-ui-root .fui-identity h1 {
+  max-width: 12ch;
+  margin: 0;
+  color: #fffdf8;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.8rem, 6vw, 5.7rem);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+#fragrance-ui-root .fui-gender {
+  margin: 1.35rem 0 0;
+  color: rgba(255, 255, 255, 0.58);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+  font-style: italic;
+}
+
+#fragrance-ui-root .fui-perfumers {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1.15rem;
+}
+
+#fragrance-ui-root .fui-perfumer-label {
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+#fragrance-ui-root .fui-perfumer-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+#fragrance-ui-root .fui-perfumer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.28rem 0.7rem 0.28rem 0.3rem;
+  border: 1px solid rgba(231, 201, 158, 0.24);
+  border-radius: 999px;
+  color: #f7efe2;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.92rem;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+#fragrance-ui-root a.fui-perfumer:hover,
+#fragrance-ui-root a.fui-perfumer:focus-visible {
+  border-color: var(--fui-gold-soft);
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+}
+
+#fragrance-ui-root .fui-perfumer img {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+#fragrance-ui-root .fui-metrics {
+  display: flex;
+  gap: 1.35rem;
+  margin-top: 2.3rem;
+}
+
+#fragrance-ui-root .fui-metric {
+  display: flex;
+  min-width: 4rem;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+#fragrance-ui-root .fui-metric + .fui-metric {
+  padding-left: 1.35rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+#fragrance-ui-root .fui-metric strong {
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+#fragrance-ui-root .fui-metric span {
+  color: rgba(255, 255, 255, 0.43);
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+#fragrance-ui-root .fui-bottle {
+  position: relative;
+  display: grid;
+  min-height: 24rem;
+  place-items: center;
+}
+
+#fragrance-ui-root .fui-bottle::before {
+  position: absolute;
+  width: min(20vw, 15rem);
+  aspect-ratio: 0.78;
+  border: 1px solid rgba(219, 174, 108, 0.25);
+  border-radius: 50%;
+  content: "";
+  transform: rotate(8deg);
+  background: radial-gradient(ellipse, rgba(189, 134, 65, 0.14), transparent 68%);
+}
+
+#fragrance-ui-root .fui-bottle::after {
+  position: absolute;
+  right: 8%;
+  bottom: 7%;
+  left: 8%;
+  height: 13%;
+  border-radius: 50%;
+  content: "";
+  background: rgba(0, 0, 0, 0.66);
+  filter: blur(18px);
+}
+
+#fragrance-ui-root .fui-bottle img {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 15.5rem);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 24px rgba(0, 0, 0, 0.42));
+}
+
+#fragrance-ui-root .fui-snapshot {
+  align-self: stretch;
+  padding: 1.4rem 0 1.4rem clamp(1.2rem, 3vw, 2.5rem);
+  border-left: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+#fragrance-ui-root .fui-rating-block {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1.3rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+#fragrance-ui-root .fui-rating-ring {
+  display: grid;
+  width: 4.4rem;
+  flex: 0 0 4.4rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(var(--fui-gold-soft) var(--fui-rating-angle), rgba(255, 255, 255, 0.12) 0);
+}
+
+#fragrance-ui-root .fui-rating-ring::before {
+  grid-area: 1 / 1;
+  width: 3.55rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  content: "";
+  background: #1b1a16;
+}
+
+#fragrance-ui-root .fui-rating-ring span {
+  z-index: 1;
+  grid-area: 1 / 1;
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.15rem;
+}
+
+#fragrance-ui-root .fui-rating-block > div:last-child {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+#fragrance-ui-root .fui-rating-block strong {
+  color: #f8f3e9;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+
+#fragrance-ui-root .fui-rating-block span {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.84rem;
+}
+
+#fragrance-ui-root .fui-card-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin: 1.35rem 0 1rem;
+}
+
+#fragrance-ui-root .fui-card-heading > span {
+  color: var(--fui-gold-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+#fragrance-ui-root .fui-card-heading h2 {
+  margin: 0;
+  color: #f8f3e9;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.22rem;
+  font-weight: 400;
+}
+
+#fragrance-ui-root .fui-accords {
+  display: grid;
+  gap: 0.6rem;
+}
+
+#fragrance-ui-root .fui-accord-label,
+#fragrance-ui-root .fui-bar-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+#fragrance-ui-root .fui-accord-label span {
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#fragrance-ui-root .fui-accord-label small {
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 0.72rem;
+}
+
+#fragrance-ui-root .fui-accord-track {
+  height: 2px;
+  margin-top: 0.27rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+#fragrance-ui-root .fui-accord-fill {
+  display: block;
+  width: var(--fui-accord-width);
+  height: 100%;
+  background: var(--fui-accord-color);
+}
+
+#fragrance-ui-root .fui-description {
+  margin: 0 calc(clamp(1rem, 3vw, 2.4rem) * -1);
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+#fragrance-ui-root .fui-description summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 3vw, 2.4rem);
+  list-style: none;
+  cursor: pointer;
+}
+
+#fragrance-ui-root .fui-description summary::-webkit-details-marker {
+  display: none;
+}
+
+#fragrance-ui-root .fui-description summary span {
+  color: rgba(255, 255, 255, 0.44);
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+#fragrance-ui-root .fui-description summary strong {
+  color: var(--fui-gold-soft);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+#fragrance-ui-root .fui-description summary strong::after {
+  display: inline-block;
+  margin-left: 0.55rem;
+  content: "+";
+}
+
+#fragrance-ui-root .fui-description[open] summary strong::after {
+  content: "-";
+}
+
+#fragrance-ui-root .fui-description > p {
+  max-width: 78ch;
+  margin: 0;
+  padding: 0 clamp(1rem, 3vw, 2.4rem) 1.25rem;
+  color: rgba(255, 255, 255, 0.67);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.06rem;
+  line-height: 1.7;
+}
+
+#fragrance-ui-root .fui-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(310px, 0.8fr);
+  gap: 1rem;
+  padding: 1rem;
+}
+
+#fragrance-ui-root .fui-panel {
+  min-width: 0;
+  padding: clamp(1.15rem, 2.5vw, 1.8rem);
+  border: 1px solid var(--fui-line);
+  border-radius: 1rem;
+  background: var(--fui-card);
+}
+
+#fragrance-ui-root .fui-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+#fragrance-ui-root .fui-panel-heading > span {
+  padding-top: 0.27rem;
+  color: var(--fui-gold);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+#fragrance-ui-root .fui-panel-heading h2 {
+  margin: 0;
+  color: var(--fui-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.55rem, 2.5vw, 2.15rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+#fragrance-ui-root .fui-panel-heading p {
+  margin: 0.35rem 0 0;
+  color: var(--fui-muted);
+  font-size: 0.88rem;
+}
+
+#fragrance-ui-root .fui-note-groups {
+  display: grid;
+  gap: 0;
+}
+
+#fragrance-ui-root .fui-note-group {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.28fr) 1fr;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--fui-line);
+}
+
+#fragrance-ui-root .fui-note-group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+#fragrance-ui-root .fui-note-group-title span {
+  color: var(--fui-gold);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+#fragrance-ui-root .fui-note-group-title h3 {
+  margin: 0;
+  color: #3a362f;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+
+#fragrance-ui-root .fui-note-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+#fragrance-ui-root .fui-note {
+  display: inline-flex;
+  max-width: 12rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.28rem 0.65rem 0.28rem 0.3rem;
+  border: 1px solid rgba(72, 63, 49, 0.13);
+  border-radius: 999px;
+  color: #484238;
+  background: #f4efe5;
+  font-size: 0.84rem;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+#fragrance-ui-root .fui-note:hover,
+#fragrance-ui-root .fui-note:focus-visible {
+  border-color: var(--fui-gold);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+#fragrance-ui-root .fui-note img {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: cover;
+}
+
+#fragrance-ui-root .fui-note span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#fragrance-ui-root .fui-dynamic-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+#fragrance-ui-root .fui-community {
+  margin: 0 1rem 1rem;
+}
+
+#fragrance-ui-root .fui-community .fui-dynamic-body {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#fragrance-ui-root .fui-distribution {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--fui-line);
+  border-radius: 0.8rem;
+  background: #f5f1e9;
+}
+
+#fragrance-ui-root .fui-distribution-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+#fragrance-ui-root .fui-distribution-head > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+#fragrance-ui-root .fui-distribution-head span {
+  color: var(--fui-muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#fragrance-ui-root .fui-distribution-head strong {
+  overflow: hidden;
+  margin-top: 0.18rem;
+  color: #28251f;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.14rem;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#fragrance-ui-root .fui-distribution-head > small {
+  color: var(--fui-muted);
+  font-size: 0.75rem;
+}
+
+#fragrance-ui-root .fui-bars {
+  display: grid;
+  gap: 0.53rem;
+}
+
+#fragrance-ui-root .fui-bar-label span {
+  overflow: hidden;
+  color: #5a554c;
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#fragrance-ui-root .fui-bar-label small {
+  color: #938b7d;
+  font-size: 0.72rem;
+}
+
+#fragrance-ui-root .fui-bar-track {
+  height: 3px;
+  margin-top: 0.2rem;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(45, 40, 31, 0.09);
+}
+
+#fragrance-ui-root .fui-bar-fill {
+  display: block;
+  width: var(--fui-bar-width);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fui-gold);
+}
+
+#fragrance-ui-root .fui-tone-warm .fui-bar-fill {
+  background: #b46b37;
+}
+
+#fragrance-ui-root .fui-tone-cool .fui-bar-fill {
+  background: #567a82;
+}
+
+#fragrance-ui-root .fui-tone-rose .fui-bar-fill {
+  background: #aa5e62;
+}
+
+#fragrance-ui-root .fui-tone-green .fui-bar-fill {
+  background: #667b58;
+}
+
+#fragrance-ui-root .fui-tone-blue .fui-bar-fill {
+  background: #596f91;
+}
+
+#fragrance-ui-root .fui-loading {
+  grid-column: 1 / -1;
+  display: flex;
+  min-height: 10rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border: 1px dashed rgba(65, 58, 46, 0.2);
+  border-radius: 0.8rem;
+  color: var(--fui-muted);
+}
+
+#fragrance-ui-root .fui-loading-mark {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--fui-gold);
+  box-shadow: 0 0 0 5px rgba(189, 134, 65, 0.14);
+  animation: fui-pulse 1.5s ease-in-out infinite;
+}
+
+#fragrance-ui-root .fui-loading p,
+#fragrance-ui-root .fui-empty-copy {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+#fragrance-ui-root .fui-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.25rem 1rem;
+  color: var(--fui-muted);
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#fragrance-ui-root .fui-footer a {
+  color: #704d26;
+}
+
+@keyframes fui-pulse {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.75);
+  }
+}
+
+@media (max-width: 1000px) {
+  #fragrance-ui-root .fui-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(160px, 0.55fr);
+  }
+
+  #fragrance-ui-root .fui-snapshot {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(240px, 0.7fr) 1fr;
+    column-gap: 2rem;
+    padding: 1.25rem 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.13);
+    border-left: 0;
+  }
+
+  #fragrance-ui-root .fui-rating-block {
+    grid-row: 1 / 3;
+    align-self: center;
+    padding: 0;
+    border: 0;
+  }
+
+  #fragrance-ui-root .fui-card-heading {
+    margin-top: 0;
+  }
+
+  #fragrance-ui-root .fui-overview {
+    grid-template-columns: 1fr;
+  }
+
+  #fragrance-ui-root .fui-community .fui-dynamic-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  #fragrance-ui-root .fui-shell {
+    border-radius: 1rem;
+  }
+
+  #fragrance-ui-root .fui-toolbar {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  #fragrance-ui-root .fui-nav {
+    order: 3;
+    width: 100%;
+    gap: 1rem;
+    overflow-x: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    scrollbar-width: none;
+  }
+
+  #fragrance-ui-root .fui-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  #fragrance-ui-root .fui-original-toggle {
+    margin-left: auto;
+  }
+
+  #fragrance-ui-root .fui-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(105px, 0.48fr);
+    min-height: 0;
+    gap: 0.8rem;
+    padding: 2.3rem 0 2rem;
+  }
+
+  #fragrance-ui-root .fui-identity h1 {
+    font-size: clamp(2.5rem, 13vw, 4.4rem);
+  }
+
+  #fragrance-ui-root .fui-bottle {
+    min-height: 17rem;
+  }
+
+  #fragrance-ui-root .fui-bottle::before {
+    width: 100%;
+  }
+
+  #fragrance-ui-root .fui-bottle img {
+    width: min(100%, 10rem);
+  }
+
+  #fragrance-ui-root .fui-metrics {
+    gap: 0.7rem;
+    margin-top: 1.5rem;
+  }
+
+  #fragrance-ui-root .fui-metric + .fui-metric {
+    padding-left: 0.7rem;
+  }
+
+  #fragrance-ui-root .fui-metric strong {
+    font-size: 0.9rem;
+  }
+
+  #fragrance-ui-root .fui-snapshot {
+    display: block;
+  }
+
+  #fragrance-ui-root .fui-rating-block {
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+  }
+
+  #fragrance-ui-root .fui-card-heading {
+    margin-top: 1.2rem;
+  }
+
+  #fragrance-ui-root .fui-note-group {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  #fragrance-ui-root .fui-dynamic-body,
+  #fragrance-ui-root .fui-community .fui-dynamic-body {
+    grid-template-columns: 1fr;
+  }
+
+  #fragrance-ui-root .fui-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 430px) {
+  #fragrance-ui-root .fui-hero {
+    grid-template-columns: minmax(0, 1fr) 6.5rem;
+  }
+
+  #fragrance-ui-root .fui-identity h1 {
+    font-size: clamp(2.2rem, 12vw, 3.3rem);
+  }
+
+  #fragrance-ui-root .fui-gender {
+    margin-top: 0.8rem;
+  }
+
+  #fragrance-ui-root .fui-perfumers {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-top: 0.8rem;
+  }
+
+  #fragrance-ui-root .fui-bottle {
+    min-height: 13rem;
+  }
+
+  #fragrance-ui-root .fui-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #fragrance-ui-root .fui-metric + .fui-metric {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  #fragrance-ui-root .fui-metric:last-child {
+    display: none;
+  }
+
+  #fragrance-ui-root .fui-overview,
+  #fragrance-ui-root .fui-community {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  #fragrance-ui-root .fui-community {
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #fragrance-ui-root *,
+  #fragrance-ui-root *::before,
+  #fragrance-ui-root *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Fragrance UI",
+  "version": "0.4.0",
+  "description": "A focused, modern fragrance dashboard for Fragrantica perfume pages.",
+  "minimum_chrome_version": "111",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.fragrantica.es/perfume/*"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "js": [
+        "crypto.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
