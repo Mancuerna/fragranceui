@@ -255,28 +255,31 @@
 
     const hero = create("div", { className: "fui-hero" });
     const identity = create("div", { className: "fui-identity" });
-    const eyebrowParts = [data.brand, data.year].filter(Boolean);
+    const metadata = create("p", { className: "fui-meta" });
     const brand = data.brandUrl
       ? create("a", {
-          className: "fui-eyebrow",
-          text: eyebrowParts.join(" / "),
+          className: "fui-brand",
+          text: data.brand,
           attrs: { href: data.brandUrl }
         })
-      : create("p", { className: "fui-eyebrow", text: eyebrowParts.join(" / ") });
+      : create("span", { className: "fui-brand", text: data.brand });
     const title = create("h1", { text: data.title });
-    const gender = create("p", {
-      className: "fui-gender",
-      text: data.gender || "Perfume"
+    append(metadata, brand);
+    [data.year, data.gender || "Perfume"].filter(Boolean).forEach((item) => {
+      const metaItem = create("span", { className: "fui-meta-item" });
+      append(
+        metaItem,
+        create("span", {
+          className: "fui-meta-separator",
+          text: "/",
+          attrs: { "aria-hidden": "true" }
+        }),
+        create("span", { text: item })
+      );
+      metadata.append(metaItem);
     });
     const perfumers = buildPerfumers(data.perfumers);
-    const metricRow = create("div", { className: "fui-metrics" });
-
-    metricRow.append(
-      buildMetric(data.rating ? data.rating.toFixed(2) : "-", "puntuaci\u00f3n"),
-      buildMetric(data.votes ? formatNumber(data.votes) : "-", "votos"),
-      buildMetric(data.reviews ? formatNumber(data.reviews) : "-", "rese\u00f1as")
-    );
-    append(identity, brand, title, gender, perfumers, metricRow);
+    append(identity, title, metadata, perfumers);
 
     const bottle = create("div", { className: "fui-bottle" });
     if (data.imageUrl) {
@@ -294,8 +297,8 @@
 
     const snapshot = create("aside", { className: "fui-snapshot" });
     const ratingBlock = create("div", { className: "fui-rating-block" });
-    const ratingRing = create("div", {
-      className: "fui-rating-ring",
+    const ratingScore = create("div", {
+      className: "fui-rating-score",
       attrs: {
         role: "img",
         "aria-label": data.rating
@@ -303,31 +306,30 @@
           : "Puntuaci\u00f3n no disponible"
       }
     });
-    ratingRing.style.setProperty(
-      "--fui-rating-angle",
-      `${clamp(((data.rating || 0) / 5) * 360, 0, 360)}deg`
+    append(
+      ratingScore,
+      create("strong", { text: data.rating ? data.rating.toFixed(2) : "-" }),
+      create("span", { text: "/ 5" })
     );
-    ratingRing.append(
-      create("span", {
-        text: data.rating ? data.rating.toFixed(2) : "-"
-      })
-    );
+    const ratingDetails = [];
+    if (data.votes) {
+      ratingDetails.push(`${formatNumber(data.votes)} valoraciones`);
+    }
+    if (data.reviews) {
+      ratingDetails.push(`${formatNumber(data.reviews)} rese\u00f1as`);
+    }
     const ratingCopy = create("div");
     append(
       ratingCopy,
-      create("strong", { text: "Veredicto de la comunidad" }),
+      create("strong", { text: "Valoraci\u00f3n de la comunidad" }),
       create("span", {
-        text: data.votes ? `${formatNumber(data.votes)} valoraciones` : "Sin datos"
+        text: ratingDetails.join(" / ") || "Sin datos disponibles"
       })
     );
-    append(ratingBlock, ratingRing, ratingCopy);
+    append(ratingBlock, ratingScore, ratingCopy);
 
     const accordTitle = create("div", { className: "fui-card-heading" });
-    append(
-      accordTitle,
-      create("span", { text: "01" }),
-      create("h2", { text: "Acordes principales" })
-    );
+    accordTitle.append(create("h2", { text: "Acordes principales" }));
     const accords = create("div", { className: "fui-accords" });
     data.accords.slice(0, 7).forEach((accord) => {
       const row = create("div", { className: "fui-accord" });
@@ -355,7 +357,6 @@
     const notesView = buildNotesPanel(data.notes);
     const performanceView = buildDynamicPanel(
       "fui-performance",
-      "03",
       "Rendimiento",
       "Duraci\u00f3n y estela seg\u00fan la comunidad"
     );
@@ -363,7 +364,6 @@
 
     const communityView = buildDynamicPanel(
       "fui-community",
-      "04",
       "Valoraciones de usuarios",
       "Preferencias, ocasiones y perfil"
     );
@@ -389,12 +389,6 @@
         community: communityView.body
       }
     };
-  }
-
-  function buildMetric(value, label) {
-    const metric = create("div", { className: "fui-metric" });
-    append(metric, create("strong", { text: value }), create("span", { text: label }));
-    return metric;
   }
 
   function buildPerfumers(perfumers) {
@@ -455,7 +449,6 @@
       className: "fui-panel fui-notes-panel"
     });
     const heading = buildPanelHeading(
-      "02",
       "Pir\u00e1mide olfativa",
       "La composici\u00f3n, de arriba a fondo"
     );
@@ -470,14 +463,10 @@
       );
     }
 
-    groups.forEach((group, groupIndex) => {
+    groups.forEach((group) => {
       const groupNode = create("div", { className: `fui-note-group fui-note-${group.key}` });
       const label = create("div", { className: "fui-note-group-title" });
-      append(
-        label,
-        create("span", { text: String(groupIndex + 1).padStart(2, "0") }),
-        create("h3", { text: group.title })
-      );
+      label.append(create("h3", { text: group.title }));
       const notes = create("div", { className: "fui-note-list" });
 
       group.notes.forEach((note) => {
@@ -512,18 +501,18 @@
     return section;
   }
 
-  function buildDynamicPanel(id, number, title, subtitle) {
+  function buildDynamicPanel(id, title, subtitle) {
     const section = create("section", { id, className: "fui-panel" });
     const body = create("div", { className: "fui-dynamic-body" });
-    append(section, buildPanelHeading(number, title, subtitle), body);
+    append(section, buildPanelHeading(title, subtitle), body);
     return { section, body };
   }
 
-  function buildPanelHeading(number, title, subtitle) {
+  function buildPanelHeading(title, subtitle) {
     const heading = create("div", { className: "fui-panel-heading" });
     const copy = create("div");
     append(copy, create("h2", { text: title }), create("p", { text: subtitle }));
-    append(heading, create("span", { text: number }), copy);
+    heading.append(copy);
     return heading;
   }
 
