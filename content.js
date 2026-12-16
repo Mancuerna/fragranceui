@@ -3,7 +3,19 @@
 
   const ROOT_ID = "fragrance-ui-root";
   const PRODUCT_SELECTOR = 'main [itemscope][itemtype$="/Product"]';
-  const numberFormatter = new Intl.NumberFormat("es-ES");
+  const numberFormatter = new Intl.NumberFormat("es-ES", { useGrouping: "always" });
+
+  // Only these static paths are used for artwork. Page content stays in text nodes.
+  const paths = {
+    logo: "M12 12C-1 13 3-1 10 5C14 9 10 15 14 19C21 25 25 11 12 12ZM12 12C11-1 25 3 19 10C15 14 9 10 5 14C-1 21 13 25 12 12Z",
+    switch: "M3 5h18v14H3z M9 5v14",
+    arrow: "M5 12h14m-6-6 6 6-6 6",
+    notes: "M12 3 2 20h20L12 3ZM6 14h12M9 9h6",
+    accords: "M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
+    performance: "M21 13a9 9 0 1 1-9-9 9 9 0 0 1 9 9ZM12 8v5l3 2M10 1h4",
+    community: "M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 20c0-8 16-8 16 0M18 5q5 3 0 6M20 15q3 1 3 5",
+    star: "M12 1.5l3.2 6.7 7.3 1-5.3 5.2 1.3 7.3-6.5-3.5-6.5 3.5 1.3-7.3-5.3-5.2 7.3-1Z"
+  };
 
   if (window.top !== window || document.getElementById(ROOT_ID)) {
     return;
@@ -20,13 +32,11 @@
   const dashboard = buildDashboard(pageData);
 
   markPageLayout(product);
-  markOriginalContent(product, originalTop);
-  product.insertBefore(dashboard.root, originalTop);
-  markPageRemainder(product, dashboard.root);
+  product.prepend(dashboard.root);
   document.body.classList.add("fui-page-active");
 
   wireInteractions(dashboard.root, product);
-  monitorAggregateData(product, dashboard.dynamicViews);
+  monitorPage(product, dashboard, pageData.notes);
 
   function collectPageData(productRoot, top) {
     const heading = top.querySelector('h1[itemprop="name"]');
@@ -40,26 +50,26 @@
     const aggregate = productRoot.querySelector('[itemprop="aggregateRating"]');
     const ratingCount = aggregate && aggregate.querySelector('[itemprop="ratingCount"]');
     const reviewLink = aggregate && aggregate.querySelector('a[href="#all-reviews"]');
-    const image = productRoot.querySelector(
-      'img[itemprop="image"][src*="/mdimg/perfume-thumbs/"][src*="375x500."]'
-    );
+    const image =
+      productRoot.querySelector('img[itemprop="image"][src*="375x500."]') ||
+      productRoot.querySelector('img[itemprop="image"]');
     const brand = cleanText(brandNode && brandNode.textContent);
-    const headingText = getDirectText(heading);
+    const headingText = getDirectText(heading) || cleanText(heading?.textContent);
     const description = cleanText(descriptionNode && descriptionNode.textContent);
 
+    const score = aggregate?.querySelector('[itemprop="ratingValue"]');
     return {
       title: stripTrailingBrand(headingText, brand) || headingText || document.title,
       brand: brand || "Fragrantica",
       brandUrl: safeUrl(brandLink && brandLink.href),
       gender: cleanText(heading && heading.querySelector("span")?.textContent),
-      year: extractYear(description) || extractYear(document.title),
+      year: description.match(/(?:lanzó|lanzada) en ((?:19|20)\d{2})/i)?.[1] ||
+        extractYear(document.title) || extractYear(description),
       description,
       perfumers: collectPerfumers(productRoot, description),
-      imageUrl: safeUrl(image && (image.currentSrc || image.src)),
+      imageUrl: imageSource(image),
       imageAlt: cleanText(image && image.alt),
-      rating: readNumber(
-        aggregate && aggregate.querySelector('[itemprop="ratingValue"]')?.textContent
-      ),
+      rating: readNumber(score?.getAttribute("content") || score?.textContent),
       votes: readInteger(
         ratingCount && (ratingCount.getAttribute("content") || ratingCount.textContent)
       ),
@@ -74,23 +84,19 @@
     const perfumers = [...productRoot.querySelectorAll('a[href*="/perfumistas/"]')]
       .map((link) => {
         const image = link.querySelector("img");
-        const name = cleanText(image?.alt || link.querySelector("span")?.textContent);
+        const name = cleanText(link.querySelector("span")?.textContent || image?.alt);
         const url = safeUrl(link.href);
 
         if (!name || !url || new URL(url).pathname.replace(/\/$/, "") === "/perfumistas") {
           return null;
         }
 
-        const identity = `${name.toLocaleLowerCase()}|${url}`;
-        if (seen.has(identity)) {
-          return null;
-        }
-
-        seen.add(identity);
+        if (seen.has(url)) return null;
+        seen.add(url);
         return {
           name,
           url,
-          imageUrl: safeUrl(image && (image.currentSrc || image.src))
+          imageUrl: imageSource(image)
         };
       })
       .filter(Boolean);
@@ -100,7 +106,7 @@
     }
 
     const fallback = description.match(
-      /La Nariz detr\u00e1s de (?:esta )?frag(?:r)?ancia (?:es|son) ([^.;]+)/i
+      /La Nariz detrás de (?:esta )?frag(?:r)?ancia (?:es|son) ([^.;]+)/i
     )?.[1];
 
     return fallback
@@ -133,7 +139,7 @@
 
         return {
           label,
-          width: clamp(readNumber(bar.style.width) || 50, 8, 100),
+          width: bar.style.width.endsWith("%") ? clamp(readNumber(bar.style.width), 0, 100) : null,
           color: validColor(bar.style.backgroundColor) || "#b67832"
         };
       })
@@ -143,7 +149,7 @@
   function collectNotes(productRoot) {
     const definitions = [
       ["top", "Salida"],
-      ["middle", "Coraz\u00f3n"],
+      ["middle", "Corazón"],
       ["base", "Fondo"]
     ];
     const groups = definitions
@@ -153,10 +159,8 @@
           return null;
         }
 
-        const title = cleanText(host.parentElement?.querySelector("h4")?.textContent);
         return {
-          key,
-          title: title || fallbackTitle,
+          title: fallbackTitle,
           notes: collectNoteLinks(host)
         };
       })
@@ -174,33 +178,39 @@
       return [];
     }
 
-    return [...pyramid.querySelectorAll("h4")]
-      .map((heading, index) => {
-        const container = heading.parentElement?.parentElement;
-        return {
-          key: definitions[index]?.[0] || `group-${index}`,
-          title: cleanText(heading.textContent) || definitions[index]?.[1] || "Notas",
-          notes: collectNoteLinks(container)
-        };
-      })
+    if (!pyramid.querySelector("h4")) {
+      return [{ title: "Notas", notes: collectNoteLinks(pyramid) }];
+    }
+    // Older layouts use siblings or wrappers of different depths.
+    const groupsByHeading = [];
+    for (const node of pyramid.querySelectorAll('h4, a[href*="/notas/"]')) {
+      if (node.matches("h4")) {
+        groupsByHeading.push({ title: cleanText(node.textContent) || "Notas", links: [] });
+      } else {
+        groupsByHeading.at(-1)?.links.push(node);
+      }
+    }
+    return groupsByHeading
+      .map(({ title, links }) => ({ title, notes: parseNoteLinks(links) }))
       .filter((group) => group.notes.length);
   }
 
   function collectNoteLinks(container) {
-    if (!container) {
-      return [];
-    }
+    return parseNoteLinks([...container.querySelectorAll('a[href*="/notas/"]')]);
+  }
 
+  function parseNoteLinks(links) {
     const seen = new Set();
-    return [...container.querySelectorAll('a[href*="/notas/"]')]
+    return links
       .map((link) => {
-        const image = link.querySelector('img[src*="/mdimg/sastojci/"]');
+        const image = link.querySelector("img");
         const label = cleanText(
           link.querySelector(".pyramid-note-label")?.textContent ||
             image?.alt ||
             link.textContent
         );
-        const identity = `${safeUrl(link.href)}|${label}`;
+        const url = safeUrl(link.href);
+        const identity = url || label;
 
         if (!label || seen.has(identity)) {
           return null;
@@ -209,311 +219,197 @@
         seen.add(identity);
         return {
           label,
-          url: safeUrl(link.href),
-          imageUrl: safeUrl(image && (image.currentSrc || image.src))
+          url,
+          imageUrl: imageSource(image)
         };
       })
       .filter(Boolean);
   }
 
+  function icon(name) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const path = document.createElementNS(svg.namespaceURI, "path");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    path.setAttribute("d", paths[name]);
+    svg.append(path);
+    return svg;
+  }
+
   function buildDashboard(data) {
     const root = create("section", {
       id: ROOT_ID,
-      className: "fui-root",
-      attrs: {
-        "aria-label": `Resumen moderno de ${data.title}`
-      }
+      attrs: { lang: "es", "aria-label": `Resumen de ${data.title}` }
     });
-    const shell = create("div", { className: "fui-shell" });
-    const masthead = create("header", { className: "fui-masthead" });
     const toolbar = create("div", { className: "fui-toolbar" });
-    const monogram = create("span", { className: "fui-monogram", text: "F / UI" });
-    const nav = create("nav", {
-      className: "fui-nav",
-      attrs: { "aria-label": "Navegaci\u00f3n del perfume" }
-    });
-
-    [
+    const wordmark = create("span", { className: "fui-wordmark" });
+    wordmark.append(icon("logo"), "Fragrance UI");
+    const nav = create("nav", { attrs: { "aria-label": "Secciones del perfume" } });
+    for (const [label, href] of [
       ["Resumen", `#${ROOT_ID}`],
       ["Notas", "#fui-notes"],
       ["Rendimiento", "#fui-performance"],
-      ["Rese\u00f1as", "#all-reviews"]
-    ].forEach(([label, href]) => {
+      ["Reseñas", "#all-reviews"]
+    ]) {
       nav.append(create("a", { text: label, attrs: { href } }));
-    });
-
-    const originalButton = create("button", {
+    }
+    const toggle = create("button", {
       className: "fui-original-toggle",
-      text: "Mostrar original",
-      attrs: {
-        type: "button",
-        "aria-pressed": "false"
-      }
+      attrs: { type: "button" }
     });
-
-    append(toolbar, monogram, nav, originalButton);
+    toggle.append(icon("switch"), "Mostrar original");
+    toolbar.append(wordmark, nav, toggle);
 
     const hero = create("div", { className: "fui-hero" });
-    const identity = create("div", { className: "fui-identity" });
-    const metadata = create("p", { className: "fui-meta" });
-    const brand = data.brandUrl
-      ? create("a", {
-          className: "fui-brand",
-          text: data.brand,
-          attrs: { href: data.brandUrl }
-        })
-      : create("span", { className: "fui-brand", text: data.brand });
-    const title = create("h1", { text: data.title });
-    append(metadata, brand);
-    [data.year, data.gender || "Perfume"].filter(Boolean).forEach((item) => {
-      const metaItem = create("span", { className: "fui-meta-item" });
-      append(
-        metaItem,
-        create("span", {
-          className: "fui-meta-separator",
-          text: "/",
-          attrs: { "aria-hidden": "true" }
-        }),
-        create("span", { text: item })
-      );
-      metadata.append(metaItem);
-    });
-    const perfumers = buildPerfumers(data.perfumers);
-    append(identity, title, metadata, perfumers);
-
-    const bottle = create("div", { className: "fui-bottle" });
     if (data.imageUrl) {
-      bottle.append(
-        create("img", {
-          attrs: {
-            src: data.imageUrl,
-            alt: data.imageAlt || data.title,
-            width: "375",
-            height: "500"
-          }
-        })
-      );
+      const bottle = create("div", { className: "fui-bottle" });
+      const image = create("img", {
+        attrs: { src: data.imageUrl, alt: data.imageAlt || data.title, width: 375, height: 500 }
+      });
+      image.addEventListener("error", () => bottle.remove(), { once: true });
+      bottle.append(image);
+      hero.append(bottle);
     }
 
-    const snapshot = create("aside", { className: "fui-snapshot" });
-    const ratingBlock = create("div", { className: "fui-rating-block" });
-    const ratingScore = create("div", {
-      className: "fui-rating-score",
-      attrs: {
-        role: "img",
-        "aria-label": data.rating
-          ? `${data.rating.toFixed(2)} de 5`
-          : "Puntuaci\u00f3n no disponible"
-      }
+    const identity = create("div", { className: "fui-identity" });
+    const brand = create(data.brandUrl ? "a" : "span", {
+      className: "fui-brand", text: data.brand, attrs: { href: data.brandUrl }
     });
-    append(
-      ratingScore,
-      create("strong", { text: data.rating ? data.rating.toFixed(2) : "-" }),
-      create("span", { text: "/ 5" })
-    );
-    const ratingDetails = [];
-    if (data.votes) {
-      ratingDetails.push(`${formatNumber(data.votes)} valoraciones`);
+    const meta = [data.year, data.gender.replace(/^para\s+/i, "")].filter(Boolean);
+    identity.append(brand, create("h1", { text: data.title }));
+    if (meta.length) {
+      identity.append(create("p", { className: "fui-meta", text: meta.join("  ·  ") }));
     }
-    if (data.reviews) {
-      ratingDetails.push(`${formatNumber(data.reviews)} rese\u00f1as`);
-    }
-    const ratingCopy = create("div");
-    append(
-      ratingCopy,
-      create("strong", { text: "Valoraci\u00f3n de la comunidad" }),
-      create("span", {
-        text: ratingDetails.join(" / ") || "Sin datos disponibles"
-      })
-    );
-    append(ratingBlock, ratingScore, ratingCopy);
-
-    const accordTitle = create("div", { className: "fui-card-heading" });
-    accordTitle.append(create("h2", { text: "Acordes principales" }));
-    const accords = create("div", { className: "fui-accords" });
-    data.accords.slice(0, 7).forEach((accord) => {
-      const row = create("div", { className: "fui-accord" });
-      const rowLabel = create("div", { className: "fui-accord-label" });
-      append(
-        rowLabel,
-        create("span", { text: accord.label }),
-        create("small", { text: `${Math.round(accord.width)}%` })
+    identity.append(buildRating(data));
+    if (data.perfumers.length) identity.append(buildPerfumers(data.perfumers));
+    if (data.description) {
+      const details = create("details", { className: "fui-description" });
+      details.append(
+        create("summary", { text: "Descripción" }),
+        create("p", { text: data.description })
       );
-      const track = create("div", { className: "fui-accord-track" });
-      const fill = create("span", { className: "fui-accord-fill" });
-      fill.style.setProperty("--fui-accord-width", `${accord.width}%`);
-      fill.style.setProperty("--fui-accord-color", accord.color);
-      track.append(fill);
-      append(row, rowLabel, track);
-      accords.append(row);
-    });
-    append(snapshot, ratingBlock, accordTitle, accords);
-    append(hero, identity, bottle, snapshot);
-
-    const description = buildDescription(data.description);
-    append(masthead, toolbar, hero, description);
+      identity.append(details);
+    }
+    hero.append(identity);
+    if (data.accords.length) hero.append(buildAccords(data.accords));
 
     const overview = create("div", { className: "fui-overview" });
-    const notesView = buildNotesPanel(data.notes);
-    const performanceView = buildDynamicPanel(
-      "fui-performance",
-      "Rendimiento",
-      "Duraci\u00f3n y estela seg\u00fan la comunidad"
-    );
-    append(overview, notesView, performanceView.section);
+    const notes = panel("notes", "Pirámide olfativa");
+    const performance = panel("performance", "Rendimiento");
+    const community = panel("community", "Valoraciones de la comunidad");
+    renderNotes(data.notes, notes.body);
+    renderEmptyDynamic(performance.body, "Cargando rendimiento…");
+    renderEmptyDynamic(community.body, "Cargando valoraciones…");
+    overview.append(notes.section, performance.section);
+    const reviews = create("a", {
+      className: "fui-reviews", text: "Leer las reseñas", attrs: { href: "#all-reviews" }
+    });
+    reviews.append(icon("arrow"));
+    community.section.append(reviews);
+    root.append(toolbar, hero, overview, community.section);
+    root.addEventListener("error", (event) => {
+      if (event.target instanceof HTMLImageElement) event.target.remove();
+    }, true);
+    return { root, notes: notes.body, performance: performance.body, community: community.body };
+  }
 
-    const communityView = buildDynamicPanel(
-      "fui-community",
-      "Valoraciones de usuarios",
-      "Preferencias, ocasiones y perfil"
-    );
-    communityView.section.classList.add("fui-community");
+  function buildRating({ rating, votes, reviews }) {
+    const block = create("div", { className: "fui-rating" });
+    if (rating > 0 && rating <= 5) {
+      const score = rating.toFixed(2).replace(".", ",");
+      const stars = create("span", { className: "fui-stars", attrs: { "aria-hidden": "true" } });
+      const base = create("span");
+      for (let i = 0; i < 5; i++) base.append(icon("star"));
+      const fill = base.cloneNode(true);
+      fill.style.clipPath = `inset(0 ${100 - rating * 20}% 0 0)`;
+      stars.append(base, fill);
+      block.append(create("strong", { text: score, attrs: { role: "img", "aria-label": `${score} de 5` } }), stars);
+    } else {
+      block.append("Sin puntuación");
+    }
+    const counts = create("div", { className: "fui-counts" });
+    if (votes) counts.append(`${formatNumber(votes)} ${votes === 1 ? "voto" : "votos"}`);
+    if (reviews) {
+      if (votes) counts.append(" · ");
+      counts.append(create("a", {
+        text: `${formatNumber(reviews)} ${reviews === 1 ? "reseña" : "reseñas"}`,
+        attrs: { href: "#all-reviews" }
+      }));
+    }
+    if (counts.childNodes.length) block.append(counts);
+    return block;
+  }
 
-    const footer = create("div", { className: "fui-footer" });
-    append(
-      footer,
-      create("span", { text: "Fragrance UI / Vista enfocada" }),
-      create("a", { text: "Leer todas las rese\u00f1as", attrs: { href: "#all-reviews" } })
-    );
-
-    append(shell, masthead, overview, communityView.section, footer);
-    root.append(shell);
-
-    renderEmptyDynamic(performanceView.body, "Cargando datos de rendimiento");
-    renderEmptyDynamic(communityView.body, "Cargando valoraciones de usuarios");
-
-    return {
-      root,
-      dynamicViews: {
-        performance: performanceView.body,
-        community: communityView.body
+  function buildAccords(accords) {
+    const section = create("section", { className: "fui-accords" });
+    const heading = create("h2");
+    heading.append(icon("accords"), "Acordes principales");
+    section.append(heading);
+    const extra = create("details");
+    extra.append(create("summary", { text: "Más acordes" }));
+    accords.forEach(({ label, width, color }, index) => {
+      const row = create("div", { className: "fui-accord" });
+      row.append(create("span", { text: label }));
+      if (width !== null) {
+        row.append(create("small", { text: `${Math.round(width)}%` }), track(width, color));
       }
-    };
+      (index < 7 ? section : extra).append(row);
+    });
+    if (accords.length > 7) section.append(extra);
+    return section;
+  }
+
+  function track(width, color) {
+    const bar = create("span", { className: "fui-track", attrs: { "aria-hidden": "true" } });
+    bar.style.setProperty("--width", `${width}%`);
+    if (color) bar.style.setProperty("--tone", color);
+    return bar;
   }
 
   function buildPerfumers(perfumers) {
-    if (!perfumers.length) {
-      return null;
+    const list = create("div", { className: "fui-perfumers" });
+    list.append(create("span", { text: perfumers.length > 1 ? "Perfumistas" : "Perfumista" }));
+    for (const { name, url, imageUrl } of perfumers) {
+      list.append(profileLink(name, url, imageUrl, 32));
     }
-
-    const section = create("div", { className: "fui-perfumers" });
-    const list = create("div", { className: "fui-perfumer-list" });
-    section.append(create("span", { className: "fui-perfumer-label", text: "Perfumista" }));
-
-    perfumers.forEach((perfumer) => {
-      const node = create(perfumer.url ? "a" : "span", {
-        className: "fui-perfumer",
-        attrs: perfumer.url ? { href: perfumer.url } : {}
-      });
-      if (perfumer.imageUrl) {
-        node.append(
-          create("img", {
-            attrs: {
-              src: perfumer.imageUrl,
-              alt: "",
-              loading: "lazy",
-              width: "36",
-              height: "36"
-            }
-          })
-        );
-      }
-      node.append(create("span", { text: perfumer.name }));
-      list.append(node);
-    });
-
-    section.append(list);
-    return section;
+    return list;
   }
 
-  function buildDescription(text) {
-    const details = create("details", { className: "fui-description" });
-    const summary = create("summary");
-    append(
-      summary,
-      create("span", { text: "En pocas palabras" }),
-      create("strong", { text: "Leer descripci\u00f3n" })
-    );
-    details.append(summary);
-    details.append(
-      create("p", {
-        text: text || "La descripci\u00f3n de esta fragancia no est\u00e1 disponible."
-      })
-    );
-    return details;
-  }
-
-  function buildNotesPanel(groups) {
-    const section = create("section", {
-      id: "fui-notes",
-      className: "fui-panel fui-notes-panel"
-    });
-    const heading = buildPanelHeading(
-      "Pir\u00e1mide olfativa",
-      "La composici\u00f3n, de arriba a fondo"
-    );
-    const body = create("div", { className: "fui-note-groups" });
-
-    if (!groups.length) {
-      body.append(
-        create("p", {
-          className: "fui-empty-copy",
-          text: "No se pudieron leer las notas de esta fragancia."
-        })
-      );
+  function profileLink(text, href, src, size) {
+    const node = create(href ? "a" : "span", { attrs: { href } });
+    if (src) {
+      node.append(create("img", {
+        attrs: { src, alt: "", width: size, height: size, loading: "lazy" }
+      }));
     }
-
-    groups.forEach((group) => {
-      const groupNode = create("div", { className: `fui-note-group fui-note-${group.key}` });
-      const label = create("div", { className: "fui-note-group-title" });
-      label.append(create("h3", { text: group.title }));
-      const notes = create("div", { className: "fui-note-list" });
-
-      group.notes.forEach((note) => {
-        const node = create("a", {
-          className: "fui-note",
-          attrs: {
-            href: note.url || "#",
-            title: note.label
-          }
-        });
-        if (note.imageUrl) {
-          node.append(
-            create("img", {
-              attrs: {
-                src: note.imageUrl,
-                alt: "",
-                loading: "lazy",
-                width: "44",
-                height: "44"
-              }
-            })
-          );
-        }
-        node.append(create("span", { text: note.label }));
-        notes.append(node);
-      });
-      append(groupNode, label, notes);
-      body.append(groupNode);
-    });
-
-    append(section, heading, body);
-    return section;
+    node.append(create("span", { text }));
+    return node;
   }
 
-  function buildDynamicPanel(id, title, subtitle) {
-    const section = create("section", { id, className: "fui-panel" });
-    const body = create("div", { className: "fui-dynamic-body" });
-    append(section, buildPanelHeading(title, subtitle), body);
+  function panel(name, title) {
+    const section = create("section", { id: `fui-${name}`, className: "fui-panel" });
+    const heading = create("h2");
+    heading.append(icon(name), title);
+    const body = create("div", { className: "fui-body" });
+    section.append(heading, body);
     return { section, body };
   }
 
-  function buildPanelHeading(title, subtitle) {
-    const heading = create("div", { className: "fui-panel-heading" });
-    const copy = create("div");
-    append(copy, create("h2", { text: title }), create("p", { text: subtitle }));
-    heading.append(copy);
-    return heading;
+  function renderNotes(groups, container) {
+    container.replaceChildren();
+    if (!groups.length) {
+      renderEmptyDynamic(container, "No hay notas disponibles.");
+      return;
+    }
+    for (const group of groups) {
+      const row = create("div", { className: "fui-note-group" });
+      const list = create("div", { className: "fui-note-list" });
+      for (const { label, url, imageUrl } of group.notes) {
+        list.append(profileLink(label, url, imageUrl, 48));
+      }
+      row.append(create("h3", { text: group.title.replace(/^Notas de /i, "") }), list);
+      container.append(row);
+    }
   }
 
   function renderAggregate(status, views) {
@@ -528,29 +424,10 @@
   function renderPerformance(status, container) {
     const longevity = objectToValues(status.longevity, ["1", "2", "3", "4", "5"]);
     const sillage = objectToValues(status.sillage, ["1", "2", "3", "4"]);
-    container.replaceChildren();
-
-    container.append(
-      buildDistributionCard(
-        "Longevidad",
-        longevity,
-        ["30 min - 1 h", "1 - 2 h", "3 - 6 h", "7 - 12 h", "M\u00e1s de 12 h"],
-        "warm"
-      ),
-      buildDistributionCard(
-        "Estela",
-        sillage,
-        ["Suave", "Moderada", "Intensa", "Enorme"],
-        "cool"
-      )
-    );
-
-    if (!hasValues(longevity) && !hasValues(sillage)) {
-      renderEmptyDynamic(
-        container,
-        "Los datos de rendimiento a\u00fan no est\u00e1n disponibles"
-      );
-    }
+    renderDistributions(container, [
+      ["Duración", longevity, ["30 min – 1 h", "1 – 2 h", "3 – 6 h", "7 – 12 h", "Más de 12 h"], "warm"],
+      ["Estela", sillage, ["Suave", "Moderada", "Intensa", "Enorme"], "cool"]
+    ], "Aún no hay datos de rendimiento.");
   }
 
   function renderCommunity(status, container) {
@@ -571,164 +448,126 @@
       genderSource.male_unisex,
       genderSource.male
     ].map(toCount);
+    renderDistributions(container, [
+      ["Puntuación", ratings, ["Me encanta", "Me gusta", "Indiferente", "No me gusta", "La odio"], "rose"],
+      ["Cuándo usarlo", seasons, ["Invierno", "Primavera", "Verano", "Otoño", "Día", "Noche"], "green", true],
+      ["Perfil percibido", gender, ["Femenino", "Femenino unisex", "Unisex", "Masculino unisex", "Masculino"], "blue"]
+    ], "Aún no hay valoraciones detalladas.");
+  }
+
+  function renderDistributions(container, cards, emptyMessage) {
     container.replaceChildren();
+    for (const [title, values, labels, tone, compareToMax] of cards) {
+      if (!hasValues(values)) continue;
+      const card = create("article", { className: `fui-distribution fui-tone-${tone}` });
+      const max = Math.max(...values);
+      const denominator = compareToMax ? max : values.reduce((sum, value) => sum + value, 0);
+      const heading = create("h3", { text: title });
+      heading.append(create("strong", { text: labels[values.indexOf(max)] }));
+      card.append(heading);
+      values.forEach((value, index) => {
+        const row = create("div", { className: "fui-bar" });
+        row.append(
+          create("span", { text: labels[index] }),
+          track((value / denominator) * 100),
+          create("small", { text: formatNumber(value) })
+        );
+        card.append(row);
+      });
+      container.append(card);
+    }
+    if (!container.childElementCount) renderEmptyDynamic(container, emptyMessage);
+  }
 
-    container.append(
-      buildDistributionCard(
-        "Puntuaci\u00f3n",
-        ratings,
-        ["Me encanta", "Me gusta", "Indiferente", "No me gusta", "La odio"],
-        "rose"
-      ),
-      buildDistributionCard(
-        "Cuando usarlo",
-        seasons,
-        ["Invierno", "Primavera", "Verano", "Oto\u00f1o", "D\u00eda", "Noche"],
-        "green",
-        true
-      ),
-      buildDistributionCard(
-        "Perfil percibido",
-        gender,
-        ["Femenino", "Femenino unisex", "Unisex", "Masculino unisex", "Masculino"],
-        "blue"
-      )
-    );
+  function renderEmptyDynamic(container, text) {
+    container.replaceChildren(create("p", { className: "fui-empty", text }));
+  }
 
-    if (!hasValues(ratings) && !hasValues(seasons) && !hasValues(gender)) {
-      renderEmptyDynamic(
-        container,
-        "Las valoraciones detalladas a\u00fan no est\u00e1n disponibles"
+  // Vue can replace entire widgets after document_idle. Observe their parent,
+  // ignore our own updates and stop watching once the initial render settles.
+  function monitorPage(productRoot, views, initialNotes) {
+    let notesKey = JSON.stringify(initialNotes);
+    let statusKey = "";
+    let embeddedStatus;
+    let timer;
+
+    function refresh() {
+      const notes = collectNotes(productRoot);
+      const key = JSON.stringify(notes);
+      if (notes.length && key !== notesKey) {
+        notesKey = key;
+        renderNotes(notes, views.notes);
+      }
+      refreshRatings();
+    }
+
+    function refreshRatings() {
+      const fallback = collectRenderedAggregate(productRoot);
+      if (!embeddedStatus && !fallback) return;
+      // Only retain the aggregate fields used by the dashboard.
+      const status = { ...fallback, ...embeddedStatus };
+      const key = JSON.stringify(status);
+      if (key !== statusKey) {
+        statusKey = key;
+        renderAggregate(status, views);
+      }
+    }
+
+    const widgetSelector = [
+      "pyramid-level-new", "#pyramid", ".tw-rating-card", "likes-rating-new",
+      "seasons-rating-new", "#performance", ".tw-perf-card"
+    ].join(",");
+    function touchesWidget(change) {
+      const target = change.target;
+      if (views.root.contains(target)) return false;
+      const element = target.nodeType === Node.ELEMENT_NODE ? target : target.parentElement;
+      if (element?.closest(widgetSelector)) return true;
+      return [...change.addedNodes].some(node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        (node.matches(widgetSelector) || node.querySelector(widgetSelector))
       );
     }
-  }
-
-  function buildDistributionCard(title, values, labels, tone, compareToMax = false) {
-    const card = create("article", { className: `fui-distribution fui-tone-${tone}` });
-    const total = values.reduce((sum, value) => sum + value, 0);
-    const max = Math.max(...values, 1);
-    const dominantIndex = values.indexOf(Math.max(...values));
-    const header = create("div", { className: "fui-distribution-head" });
-    const copy = create("div");
-    append(
-      copy,
-      create("span", { text: title }),
-      create("strong", {
-        text: total && dominantIndex >= 0 ? labels[dominantIndex] : "Sin datos"
-      })
-    );
-    append(
-      header,
-      copy,
-      create("small", { text: total ? formatNumber(total) : "-" })
-    );
-    card.append(header);
-
-    const bars = create("div", { className: "fui-bars" });
-    values.forEach((value, index) => {
-      const row = create("div", { className: "fui-bar-row" });
-      const label = create("div", { className: "fui-bar-label" });
-      append(
-        label,
-        create("span", { text: labels[index] }),
-        create("small", { text: value ? formatNumber(value) : "0" })
-      );
-      const track = create("div", { className: "fui-bar-track" });
-      const fill = create("span", { className: "fui-bar-fill" });
-      const denominator = compareToMax ? max : total || 1;
-      fill.style.setProperty(
-        "--fui-bar-width",
-        `${clamp((value / denominator) * 100, value ? 3 : 0, 100)}%`
-      );
-      track.append(fill);
-      append(row, label, track);
-      bars.append(row);
+    const observer = new MutationObserver((changes) => {
+      if (timer || !changes.some(touchesWidget)) return;
+      timer = window.setTimeout(() => {
+        timer = null;
+        refresh();
+      }, 200);
     });
-    card.append(bars);
-    return card;
-  }
+    observer.observe(productRoot, {
+      childList: true, subtree: true, characterData: true, attributeFilter: ["src", "data-src"]
+    });
+    window.setTimeout(() => observer.disconnect(), 30000);
+    window.setTimeout(() => {
+      if (!statusKey) renderAggregate({}, views);
+    }, 5000);
+    refresh();
 
-  function renderEmptyDynamic(container, message) {
-    container.replaceChildren();
-    const empty = create("div", { className: "fui-loading" });
-    append(
-      empty,
-      create("span", { className: "fui-loading-mark" }),
-      create("p", { text: message })
-    );
-    container.append(empty);
-  }
-
-  function monitorAggregateData(productRoot, views) {
-    let completeDataLoaded = false;
-
-    const readEncryptedData = async () => {
+    async function readStatus() {
       try {
         const envelope = FragranceUICrypto.extractStatusEnvelope();
-        if (!envelope) {
-          return false;
-        }
-
+        if (!envelope) return;
         const decoded = await FragranceUICrypto.decryptStatus(envelope);
         const status = decoded?.status || decoded;
-        if (!status || Number(status.perfume_id) !== getPerfumeId()) {
-          return false;
-        }
-
-        renderAggregate(status, views);
-        completeDataLoaded = true;
-        return true;
-      } catch (error) {
-        console.warn("Fragrance UI could not decrypt aggregate data", error);
-        return false;
+        const id = getPerfumeId();
+        if (!id || Number(status?.perfume_id) !== id) return;
+        const keys = [
+          "longevity", "sillage", "gender", "rating",
+          "winter", "spring", "summer", "autumn", "day", "night"
+        ];
+        embeddedStatus = Object.fromEntries(
+          keys.filter(key => status[key] != null).map(key => [key, status[key]])
+        );
+        refreshRatings();
+      } catch {
+        // The visible widgets remain available if the site's data format changes.
       }
-    };
-
-    const readRenderedWidgets = () => {
-      if (completeDataLoaded) {
-        return;
-      }
-
-      const fallback = collectRenderedAggregate(productRoot);
-      if (fallback) {
-        renderAggregate(fallback, views);
-      }
-    };
-
-    void readEncryptedData();
-
-    const observed = [
-      productRoot.querySelector(".fui-native-ratings"),
-      productRoot.querySelector("likes-rating-new"),
-      productRoot.querySelector("seasons-rating-new"),
-      productRoot.querySelector('lazy-section-new[section-id="performance"]'),
-      productRoot.querySelector('lazy-section-new[section-id="demographics"]')
-    ].filter(Boolean);
-    let renderTimer;
-    const observer = new MutationObserver(() => {
-      window.clearTimeout(renderTimer);
-      renderTimer = window.setTimeout(readRenderedWidgets, 150);
-    });
-    observed.forEach((node) => observer.observe(node, { childList: true, subtree: true }));
-    window.setTimeout(readRenderedWidgets, 800);
-    window.setTimeout(() => {
-      if (completeDataLoaded) {
-        return;
-      }
-
-      const fallback = collectRenderedAggregate(productRoot);
-      if (!fallback) {
-        renderEmptyDynamic(views.performance, "No se pudieron cargar los datos");
-        renderEmptyDynamic(views.community, "No se pudieron cargar las valoraciones");
-      }
-    }, 5000);
-    window.setTimeout(() => observer.disconnect(), 30000);
+    }
+    void readStatus();
   }
 
   function collectRenderedAggregate(productRoot) {
-    const ratingCards = [
-      ...productRoot.querySelectorAll(".fui-native-ratings .tw-rating-card")
-    ];
+    const ratingCards = productRoot.querySelectorAll(".tw-rating-card");
     const rating =
       extractFixedWidget(productRoot.querySelector("likes-rating-new"), 5) ||
       extractRenderedRatingCard(ratingCards[0], 5);
@@ -804,7 +643,7 @@
 
     const values = rows.map((row) => {
       const countNode = row.children[1];
-      return readInteger(countNode && countNode.textContent) || 0;
+      return readCompactCount(countNode?.textContent) || 0;
     });
     return hasValues(values) ? values : null;
   }
@@ -816,86 +655,73 @@
     return candidates.at(-1) || 0;
   }
 
-  function markOriginalContent(productRoot, top) {
-    top.classList.add("fui-original-heading");
-    const hero = top.nextElementSibling;
-    hero?.classList.add("fui-original-hero");
-
-    const monetization = hero?.nextElementSibling;
-    if (
-      monetization &&
-      (monetization.querySelector("vue-encrypt-postscribe") ||
-        monetization.querySelector(".freeStarFragrantica"))
-    ) {
-      monetization.classList.add("fui-monetization");
-    }
-
-    const aggregate = productRoot.querySelector('[itemprop="aggregateRating"]');
-    const ratingsSection = findDirectProductChild(productRoot, aggregate);
-    if (ratingsSection) {
-      ratingsSection.id = ratingsSection.id || "fui-native-ratings";
-      ratingsSection.classList.add("fui-native-ratings");
-    }
-  }
-
   function markPageLayout(productRoot) {
-    const productColumn = productRoot.parentElement;
-    const pageGrid = productColumn?.parentElement;
+    productRoot.classList.add("fui-product");
+    const column = productRoot.parentElement;
+    column.classList.add("fui-product-column");
     const sidebar = document.getElementById("fragranticaes_perfume_mrec_1")?.parentElement;
-
-    if (productColumn && pageGrid) {
-      productColumn.classList.add("fui-product-column");
-      pageGrid.classList.add("fui-page-grid");
-    }
-
-    if (sidebar && sidebar.parentElement === pageGrid) {
+    if (sidebar && sidebar.parentElement === column.parentElement && sidebar !== column) {
       sidebar.classList.add("fui-sidebar");
     }
   }
 
-  function markPageRemainder(productRoot, dashboardRoot) {
-    [...productRoot.children].forEach((child) => {
-      if (child === dashboardRoot || child.matches("initialize-status-data")) {
-        return;
-      }
-
-      child.setAttribute("data-fui-page-content", "");
-      child.hidden = true;
-    });
-  }
-
   function wireInteractions(root, productRoot) {
     const button = root.querySelector(".fui-original-toggle");
-    const setOriginalVisibility = (showing) => {
-      document.body.classList.toggle("fui-show-original", showing);
-      productRoot.querySelectorAll(":scope > [data-fui-page-content]").forEach((node) => {
-        node.hidden = !showing;
-      });
-      if (button) {
-        button.setAttribute("aria-pressed", String(showing));
-        button.textContent = showing ? "Ocultar original" : "Mostrar original";
+    const originalClass = "fui-show-original";
+    let reviewObserver;
+
+    function showOriginal(show) {
+      reviewObserver?.disconnect();
+      document.body.classList.toggle(originalClass, show);
+      button.lastChild.textContent = show ? "Volver al resumen" : "Mostrar original";
+    }
+    function scrollToSection(target) {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
+    }
+    function openReviews() {
+      showOriginal(true);
+      const reviews = document.getElementById("all-reviews");
+      if (reviews) {
+        scrollToSection(reviews);
+        return;
       }
-    };
-
-    button?.addEventListener("click", () => {
-      setOriginalVisibility(!document.body.classList.contains("fui-show-original"));
+      // A lazy review section may only mount after the original is visible.
+      const observer = new MutationObserver(() => {
+        const target = document.getElementById("all-reviews");
+        if (!target) return;
+        observer.disconnect();
+        scrollToSection(target);
+      });
+      reviewObserver = observer;
+      observer.observe(productRoot, { childList: true, subtree: true });
+      window.setTimeout(() => observer.disconnect(), 5000);
+    }
+    button.addEventListener("click", () => {
+      const show = !document.body.classList.contains(originalClass);
+      showOriginal(show);
+      if (!show && location.hash === "#all-reviews") {
+        history.replaceState(history.state, "", location.pathname + location.search);
+      }
+      scrollToSection(root);
     });
-
     root.querySelectorAll('a[href^="#"]').forEach((link) => {
       link.addEventListener("click", (event) => {
-        const target = document.querySelector(link.getAttribute("href"));
-        if (!target) {
-          return;
-        }
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        if (target.closest("[data-fui-page-content][hidden]")) {
-          setOriginalVisibility(true);
+        if (link.hash === "#all-reviews") {
+          openReviews();
+        } else {
+          scrollToSection(document.getElementById(link.hash.slice(1)));
         }
-        window.requestAnimationFrame(() => {
-          target.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
       });
     });
+    function handleHash() {
+      if (location.hash === "#all-reviews") openReviews();
+      else if (root.contains(document.getElementById(location.hash.slice(1)))) showOriginal(false);
+    }
+    window.addEventListener("hashchange", handleHash);
+    handleHash();
   }
 
   function create(tag, options = {}) {
@@ -910,24 +736,11 @@
       node.textContent = options.text;
     }
     Object.entries(options.attrs || {}).forEach(([name, value]) => {
-      if (value !== null && value !== undefined && value !== "") {
+      if (value !== null && value !== undefined && (value !== "" || name === "alt")) {
         node.setAttribute(name, String(value));
       }
     });
     return node;
-  }
-
-  function append(parent, ...children) {
-    children.filter(Boolean).forEach((child) => parent.append(child));
-    return parent;
-  }
-
-  function findDirectProductChild(productRoot, node) {
-    let current = node;
-    while (current && current.parentElement !== productRoot) {
-      current = current.parentElement;
-    }
-    return current && current.parentElement === productRoot ? current : null;
   }
 
   function getDirectText(node) {
@@ -943,7 +756,7 @@
   }
 
   function stripTrailingBrand(title, brand) {
-    if (!brand || !title.toLocaleLowerCase().endsWith(brand.toLocaleLowerCase())) {
+    if (!brand || !title.toLocaleLowerCase().endsWith(" " + brand.toLocaleLowerCase())) {
       return title;
     }
     return cleanText(title.slice(0, title.length - brand.length));
@@ -963,13 +776,17 @@
       .trim();
   }
 
+  function imageSource(image) {
+    return safeUrl(image?.dataset.src || image?.currentSrc || image?.getAttribute("src"));
+  }
+
   function safeUrl(value) {
     if (!value) {
       return "";
     }
     try {
       const url = new URL(value, window.location.href);
-      return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+      return url.protocol === "https:" && !url.username && !url.password ? url.href : "";
     } catch (_error) {
       return "";
     }

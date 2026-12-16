@@ -1,21 +1,20 @@
 {
   "manifest_version": 3,
   "name": "Fragrance UI",
-  "version": "0.5.1",
-  "description": "A focused, modern fragrance dashboard for Fragrantica perfume pages.",
+  "version": "0.6.0",
+  "description": "A calmer view of Fragrantica Spain. Explore perfume notes, accords and community ratings, then jump back to the original page.",
   "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
   "content_scripts": [
     {
-      "matches": [
-        "https://*.fragrantica.es/perfume/*"
-      ],
-      "css": [
-        "styles.css"
-      ],
-      "js": [
-        "crypto.js",
-        "content.js"
-      ],
+      "matches": ["https://*.fragrantica.es/perfume/*"],
+      "css": ["styles.css"],
+      "js": ["crypto.js", "content.js"],
       "run_at": "document_idle"
     }
   ]

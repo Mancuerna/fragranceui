@@ -1,1 +1,8 @@
 Captura de pantalla*.png
+node_modules/
+dist/
+*.pem
+*.crx
+.env
+.env.*
+.DS_Store
